@@ -25,6 +25,15 @@ pipeline {
                 echo 'build complete'
             }
         }
+        stage('Code Quality') {
+            steps {
+                // 'code-quality' is the SonarQube server name configured in
+                // Manage Jenkins > System. It injects the URL and the token.
+                withSonarQubeEnv('code-quality') {
+                    sh 'mvn -B sonar:sonar'
+                }
+            }
+        }
         stage('Image Build') {
             steps {
                 echo 'Building docker image....'
