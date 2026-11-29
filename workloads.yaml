@@ -1,0 +1,30 @@
+# Deployment of the position-simulator microservice only.
+# The Jenkins pipeline replaces the image below with the one it just built
+# (seiif/position-simulator:<commit id>) and then runs "kubectl apply".
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: position-simulator
+spec:
+  selector:
+    matchLabels:
+      app: position-simulator
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: position-simulator
+    spec:
+      # Try the full service name first (the VM's DNS is slow on "localdomain").
+      dnsConfig:
+        options:
+        - name: ndots
+          value: "1"
+      containers:
+      - name: position-simulator
+        image: richardchesterwood/k8s-fleetman-position-simulator:release2
+        env:
+        - name: SPRING_PROFILES_ACTIVE
+          value: production-microservice
+        - name: JAVA_TOOL_OPTIONS
+          value: "-Xmx192m"
